@@ -215,6 +215,35 @@ public class InvoiceDAO {
     }
 
     /**
+     * Lấy danh sách hóa đơn theo mã sinh viên
+     */
+    public List<Invoice> getByStudentId(String studentId) {
+        List<Invoice> list = new ArrayList<>();
+        String sql = "SELECT i.*, s.full_name as student_name " +
+                     "FROM invoices i " +
+                     "JOIN students s ON i.student_id = s.student_id " +
+                     "WHERE i.student_id = ? " +
+                     "ORDER BY i.invoice_date DESC";
+                     
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+             
+            ps.setString(1, studentId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Invoice inv = mapResultSetToInvoice(rs);
+                    inv.setStudentName(rs.getString("student_name"));
+                    list.add(inv);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println(">> ERROR InvoiceDAO.getByStudentId: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    /**
      * Lấy doanh thu theo tháng (dùng cho biểu đồ)
      * @return Map<String, BigDecimal> với key là "YYYY-MM"
      */

@@ -22,8 +22,6 @@ public class LogoutServlet extends HttpServlet {
         if (session != null) {
             session.invalidate();
         }
-
-        // Redirect về trang login
         response.sendRedirect(request.getContextPath() + "/login");
     }
 }

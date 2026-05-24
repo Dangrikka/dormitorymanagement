@@ -289,6 +289,90 @@ public class StudentDAO {
     }
 
     /**
+     * Đăng nhập sinh viên
+     */
+    public Student login(String studentId, String password) {
+        String sql = "SELECT s.*, r.room_type FROM students s " +
+                     "LEFT JOIN rooms r ON s.room_id = r.room_id " +
+                     "WHERE s.student_id = ? AND s.password = ?";
+        
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            
+            ps.setString(1, studentId);
+            ps.setString(2, UserDAO.md5Hash(password));
+            
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    Student s = mapResultSetToStudent(rs);
+                    s.setRoomType(rs.getString("room_type"));
+                    return s;
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println(">> ERROR StudentDAO.login: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    /**
+     * Cập nhật thông tin liên hệ sinh viên
+     */
+    public boolean updateContact(String studentId, String phone, String email) {
+        String sql = "UPDATE students SET phone = ?, email = ? WHERE student_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, phone);
+            ps.setString(2, email);
+            ps.setString(3, studentId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println(">> ERROR StudentDAO.updateContact: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    /**
+     * Đổi mật khẩu sinh viên
+     */
+    public boolean updatePassword(String studentId, String newPassword) {
+        String sql = "UPDATE students SET password = ? WHERE student_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, UserDAO.md5Hash(newPassword));
+            ps.setString(2, studentId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println(">> ERROR StudentDAO.updatePassword: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    /**
+     * Lấy danh sách sinh viên theo mã phòng
+     */
+    public List<Student> getByRoomId(String roomId) {
+        List<Student> list = new ArrayList<>();
+        String sql = "SELECT * FROM students WHERE room_id = ? ORDER BY full_name";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, roomId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapResultSetToStudent(rs));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println(">> ERROR StudentDAO.getByRoomId: " + e.getMessage());
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    /**
      * Map ResultSet thành Student object
      */
     private Student mapResultSetToStudent(ResultSet rs) throws SQLException {
@@ -299,6 +383,7 @@ public class StudentDAO {
         student.setBirthDate(rs.getDate("birth_date"));
         student.setPhone(rs.getString("phone"));
         student.setEmail(rs.getString("email"));
+        student.setPassword(rs.getString("password"));
         student.setRoomId(rs.getString("room_id"));
         student.setCreatedAt(rs.getTimestamp("created_at"));
         return student;

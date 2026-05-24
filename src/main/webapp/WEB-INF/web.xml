@@ -44,6 +44,7 @@
         <url-pattern>/assignments</url-pattern>
         <url-pattern>/invoices</url-pattern>
         <url-pattern>/views/*</url-pattern>
+        <url-pattern>/portal/*</url-pattern>
     </filter-mapping>
 
     <!-- Servlet Mappings -->
@@ -108,6 +109,37 @@
     <servlet-mapping>
         <servlet-name>InvoiceServlet</servlet-name>
         <url-pattern>/invoices</url-pattern>
+    </servlet-mapping>
+
+    <!-- Student Portal Servlets -->
+    <servlet>
+        <servlet-name>StudentPortalServlet</servlet-name>
+        <servlet-class>com.dormitory.controller.StudentPortalServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>StudentPortalServlet</servlet-name>
+        <url-pattern>/portal/dashboard</url-pattern>
+        <url-pattern>/portal/profile</url-pattern>
+        <url-pattern>/portal/room</url-pattern>
+        <url-pattern>/portal/invoices</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>StudentMaintenanceServlet</servlet-name>
+        <servlet-class>com.dormitory.controller.StudentMaintenanceServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>StudentMaintenanceServlet</servlet-name>
+        <url-pattern>/portal/maintenance</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>StudentNotificationServlet</servlet-name>
+        <servlet-class>com.dormitory.controller.StudentNotificationServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>StudentNotificationServlet</servlet-name>
+        <url-pattern>/portal/notifications</url-pattern>
     </servlet-mapping>
 
     <!-- Error Pages -->

@@ -26,13 +26,29 @@ public class AuthFilter implements Filter {
         // Kiểm tra session
         HttpSession session = httpRequest.getSession(false);
 
-        if (session == null || session.getAttribute("user") == null) {
-            // Chưa đăng nhập -> redirect về login
+        if (session == null) {
             httpResponse.sendRedirect(httpRequest.getContextPath() + "/login");
             return;
         }
 
-        // Đã đăng nhập -> cho phép truy cập
+        String requestURI = httpRequest.getRequestURI();
+        boolean isPortal = requestURI.startsWith(httpRequest.getContextPath() + "/portal");
+
+        if (isPortal) {
+            // Require student session
+            if (session.getAttribute("student") == null) {
+                httpResponse.sendRedirect(httpRequest.getContextPath() + "/login");
+                return;
+            }
+        } else {
+            // Require admin/staff session
+            if (session.getAttribute("user") == null) {
+                httpResponse.sendRedirect(httpRequest.getContextPath() + "/login");
+                return;
+            }
+        }
+
+        // Đã đăng nhập đúng quyền -> cho phép truy cập
         chain.doFilter(request, response);
     }
 
